@@ -34,9 +34,17 @@ impl LlmProvider for OllamaProvider {
         tx: mpsc::UnboundedSender<StreamEvent>,
         cancel: CancellationToken,
     ) -> Result<(), AppError> {
+        let mut messages = Vec::new();
+        if let Some(system) = &request.system {
+            messages.push(json!({"role": "system", "content": system}));
+        }
+        for m in &request.messages {
+            messages.push(json!({"role": m.role, "content": m.content}));
+        }
+
         let body = json!({
             "model": self.model,
-            "messages": request.messages,
+            "messages": messages,
             "stream": true,
         });
 

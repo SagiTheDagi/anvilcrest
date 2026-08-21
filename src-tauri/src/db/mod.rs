@@ -15,13 +15,19 @@ const MIGRATIONS: &[(&str, &str)] = &[
         "0002_settings_secrets",
         include_str!("migrations/0002_settings_secrets.sql"),
     ),
+    (
+        "0003_stack_entries",
+        include_str!("migrations/0003_stack_entries.sql"),
+    ),
+    ("0004_mockups", include_str!("migrations/0004_mockups.sql")),
 ];
 
 pub fn init_pool(db_dir: &Path) -> Result<Pool, AppError> {
     std::fs::create_dir_all(db_dir).map_err(AppError::Io)?;
     let db_path = db_dir.join("anvilcrest.sqlite3");
 
-    let manager = SqliteConnectionManager::file(&db_path);
+    let manager = SqliteConnectionManager::file(&db_path)
+        .with_init(|conn| conn.execute_batch("PRAGMA foreign_keys = ON;"));
     let pool = r2d2::Pool::new(manager).map_err(|e| AppError::Db(e.to_string()))?;
 
     let conn = pool.get().map_err(|e| AppError::Db(e.to_string()))?;

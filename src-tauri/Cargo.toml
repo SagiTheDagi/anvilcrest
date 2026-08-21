@@ -35,4 +35,7 @@ tokio-util = "0.7"
 async-trait = "0.1"
 aes-gcm = "0.10"
 rand = "0.8"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+ammonia = "4"
 

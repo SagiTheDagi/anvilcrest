@@ -16,15 +16,30 @@ pub struct ChatMessage {
     pub content: String,
 }
 
+#[derive(Debug, Clone, Serialize)]
+pub struct ToolDef {
+    pub name: String,
+    pub description: String,
+    pub input_schema: serde_json::Value,
+}
+
 pub struct ChatRequest {
     pub messages: Vec<ChatMessage>,
     pub max_tokens: u32,
+    pub system: Option<String>,
+    pub tools: Vec<ToolDef>,
 }
 
 #[derive(Debug, Clone)]
 pub enum StreamEvent {
     TextDelta(String),
-    MessageEnd { stop_reason: String },
+    ToolUse {
+        name: String,
+        input: serde_json::Value,
+    },
+    MessageEnd {
+        stop_reason: String,
+    },
     Error(String),
 }
 

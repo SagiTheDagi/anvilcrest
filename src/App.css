@@ -52,6 +52,12 @@ body {
   justify-content: space-between;
 }
 
+.app-shell__header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
 .app-shell__header h1 {
   margin: 0;
   font-size: 1.1rem;
@@ -66,6 +72,125 @@ body {
   cursor: pointer;
   color: var(--fg);
   background-color: var(--panel-bg);
+}
+
+.project-switcher {
+  position: relative;
+}
+
+.project-switcher__trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  padding: 0.3em 0.7em;
+  font-size: 0.85em;
+  font-family: inherit;
+  cursor: pointer;
+  color: var(--fg);
+  background-color: var(--panel-bg);
+  max-width: 220px;
+}
+
+.project-switcher__caret {
+  color: var(--muted);
+  font-size: 0.7em;
+}
+
+.project-switcher__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 260px;
+  max-height: 320px;
+  overflow-y: auto;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  z-index: 20;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.project-switcher__new {
+  border-radius: 8px;
+  border: 1px dashed var(--border);
+  padding: 0.4em 0.6em;
+  font-size: 0.85em;
+  font-family: inherit;
+  cursor: pointer;
+  color: var(--accent);
+  background: none;
+  text-align: left;
+}
+
+.project-switcher__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.project-switcher__item {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.project-switcher__item-btn {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  border: none;
+  background: none;
+  border-radius: 6px;
+  padding: 0.35em 0.5em;
+  font-family: inherit;
+  font-size: 0.85em;
+  color: var(--fg);
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-switcher__item-btn--active {
+  background-color: color-mix(in srgb, var(--accent) 14%, transparent);
+  font-weight: 500;
+}
+
+.project-switcher__rename-input {
+  flex: 1;
+  min-width: 0;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  padding: 0.3em 0.5em;
+  font-family: inherit;
+  font-size: 0.85em;
+  color: var(--fg);
+  background-color: var(--bg);
+}
+
+.project-switcher__icon-btn {
+  flex-shrink: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.9em;
+  padding: 0.2em 0.35em;
+  border-radius: 6px;
+}
+
+.project-switcher__icon-btn:hover {
+  background-color: color-mix(in srgb, var(--muted) 16%, transparent);
+  color: var(--fg);
 }
 
 .settings-overlay {
@@ -233,6 +358,184 @@ body {
   background-color: var(--accent);
 }
 
+.app-shell__body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.app-shell__side {
+  width: 260px;
+  flex-shrink: 0;
+  border-left: 1px solid var(--border);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  overflow-y: auto;
+}
+
+.mockup-panel {
+  width: 420px;
+  flex-shrink: 0;
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.mockup-panel__tabs {
+  display: flex;
+  gap: 0.3rem;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+
+.mockup-panel__tab {
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  padding: 0.3em 0.7em;
+  font-size: 0.8em;
+  font-family: inherit;
+  cursor: pointer;
+  color: var(--muted);
+  background-color: var(--panel-bg);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.mockup-panel__tab--active {
+  color: var(--fg);
+  border-color: var(--accent);
+}
+
+.mockup-panel__frame {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: none;
+  background: #ffffff;
+}
+
+.stepper-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.stepper-panel__step {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: left;
+  border: none;
+  background: none;
+  padding: 0.4em 0.5em;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.stepper-panel__step--active {
+  color: var(--fg);
+  background-color: color-mix(in srgb, var(--accent) 14%, transparent);
+  font-weight: 500;
+}
+
+.stepper-panel__index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.4em;
+  height: 1.4em;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  font-size: 0.75rem;
+  flex-shrink: 0;
+}
+
+.stepper-panel__step--active .stepper-panel__index {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.stack-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.stack-panel__empty {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.stack-panel__group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.stack-panel__category {
+  margin: 0;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+
+.stack-entry {
+  display: flex;
+  flex-direction: column;
+  padding: 0.4em 0.6em;
+  border-radius: 8px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+}
+
+.stack-entry__label {
+  font-size: 0.85rem;
+}
+
+.stack-entry__detail {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.stage-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel-bg));
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+
+.stage-chip__actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.stage-chip__actions button {
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  padding: 0.3em 0.7em;
+  font-size: 0.8em;
+  font-family: inherit;
+  cursor: pointer;
+  color: var(--fg);
+  background-color: var(--panel-bg);
+}
+
 .chat-panel {
   flex: 1;
   display: flex;
@@ -296,15 +599,20 @@ body {
 
 .chat-input {
   display: flex;
+  align-items: flex-end;
   gap: 0.5rem;
 }
 
 .chat-input__field {
   flex: 1;
+  resize: none;
+  max-height: 200px;
+  overflow-y: auto;
   border-radius: 8px;
   border: 1px solid var(--border);
   padding: 0.6em 0.9em;
   font-size: 1em;
+  line-height: 1.4;
   font-family: inherit;
   color: var(--fg);
   background-color: var(--panel-bg);
@@ -321,6 +629,7 @@ body {
   cursor: pointer;
   color: #ffffff;
   background-color: var(--accent);
+  flex-shrink: 0;
 }
 
 .chat-input__send:disabled {

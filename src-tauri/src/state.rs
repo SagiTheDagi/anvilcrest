@@ -8,7 +8,7 @@ use crate::secrets::SecretsKey;
 pub struct AppState {
     pub http: reqwest::Client,
     pub db: Pool,
-    pub default_project_id: String,
+    pub active_project_id: Mutex<String>,
     pub active_stream: Mutex<Option<CancellationToken>>,
     pub secrets_key: SecretsKey,
 }

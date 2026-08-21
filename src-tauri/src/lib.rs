@@ -3,7 +3,9 @@ mod db;
 mod error;
 mod llm;
 mod secrets;
+mod stage;
 mod state;
+mod tools;
 
 use std::sync::Mutex;
 
@@ -13,6 +15,13 @@ use state::AppState;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    tracing_subscriber::fmt()
+        .with_env_filter(
+            tracing_subscriber::EnvFilter::try_from_default_env()
+                .unwrap_or_else(|_| "anvilcrest=debug".into()),
+        )
+        .init();
+
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
@@ -30,7 +39,7 @@ pub fn run() {
             app.manage(AppState {
                 http: reqwest::Client::new(),
                 db: pool,
-                default_project_id,
+                active_project_id: Mutex::new(default_project_id),
                 active_stream: Mutex::new(None),
                 secrets_key,
             });
@@ -45,6 +54,15 @@ pub fn run() {
             commands::settings::settings_update,
             commands::settings::secrets_set_api_key,
             commands::settings::secrets_test_connection,
+            commands::project::project_get,
+            commands::project::project_list,
+            commands::project::project_create,
+            commands::project::project_switch,
+            commands::project::project_rename,
+            commands::project::project_delete,
+            commands::project::project_set_stage,
+            commands::stack::stack_list,
+            commands::mockup::mockup_list,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
