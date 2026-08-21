@@ -47,11 +47,190 @@ body {
 .app-shell__header {
   padding: 0.75rem 1.25rem;
   border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .app-shell__header h1 {
   margin: 0;
   font-size: 1.1rem;
+}
+
+.app-shell__settings-btn {
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  padding: 0.35em 0.9em;
+  font-size: 0.85em;
+  font-family: inherit;
+  cursor: pointer;
+  color: var(--fg);
+  background-color: var(--panel-bg);
+}
+
+.settings-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.settings-dialog {
+  width: min(480px, 90vw);
+  max-height: 85vh;
+  overflow-y: auto;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.settings-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.settings-dialog__header h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.settings-dialog__close {
+  background: none;
+  border: none;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.settings-field input,
+.settings-field select {
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  padding: 0.5em 0.7em;
+  font-size: 0.95em;
+  font-family: inherit;
+  color: var(--fg);
+  background-color: var(--bg);
+}
+
+.settings-field select {
+  /* WebKitGTK renders the closed <select> box with native GTK chrome that
+     ignores the color/background above, leaving the text invisible. Force
+     a CSS-only box with a hand-drawn arrow instead. */
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 18px) center, calc(100% - 13px) center;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 2rem;
+}
+
+.settings-provider {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.settings-provider__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.settings-provider__title {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.settings-key-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.settings-key-row input {
+  flex: 1;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  padding: 0.45em 0.7em;
+  font-family: inherit;
+  color: var(--fg);
+  background-color: var(--bg);
+}
+
+.settings-key-row button {
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  padding: 0.4em 0.7em;
+  font-size: 0.85em;
+  font-family: inherit;
+  cursor: pointer;
+  color: var(--fg);
+  background-color: var(--panel-bg);
+  white-space: nowrap;
+}
+
+.settings-test-result {
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.settings-test-result--ok {
+  color: #2e9e5b;
+}
+
+.settings-test-result--fail {
+  color: #d64545;
+}
+
+.settings-test-result--testing {
+  color: var(--muted);
+}
+
+.settings-note {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.settings-dialog__footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.settings-save {
+  border-radius: 8px;
+  border: 1px solid transparent;
+  padding: 0.55em 1.1em;
+  font-size: 0.95em;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  color: #ffffff;
+  background-color: var(--accent);
 }
 
 .chat-panel {

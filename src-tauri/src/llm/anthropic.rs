@@ -1,62 +1,118 @@
+use async_trait::async_trait;
+use futures_util::StreamExt;
+use reqwest_eventsource::{Event, EventSource};
 use serde::Deserialize;
 use serde_json::json;
+use tokio::sync::mpsc;
+use tokio_util::sync::CancellationToken;
 
-use super::ChatMessage;
+use super::{ChatRequest, LlmProvider, StreamEvent};
 use crate::error::AppError;
 
 const API_URL: &str = "https://api.anthropic.com/v1/messages";
 const ANTHROPIC_VERSION: &str = "2023-06-01";
-const DEFAULT_MODEL: &str = "claude-sonnet-5";
-const MAX_TOKENS: u32 = 1024;
 
-#[derive(Debug, Deserialize)]
-struct MessagesResponse {
-    content: Vec<ContentBlock>,
+pub struct AnthropicProvider {
+    pub api_key: String,
+    pub model: String,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
-enum ContentBlock {
-    Text { text: String },
+enum RawEvent {
+    MessageStart,
+    ContentBlockStart,
+    ContentBlockDelta { delta: RawDelta },
+    ContentBlockStop,
+    MessageDelta { delta: RawMessageDelta },
+    MessageStop,
+    Ping,
+    Error { error: serde_json::Value },
     #[serde(other)]
     Other,
 }
 
-pub async fn send_message(
-    client: &reqwest::Client,
-    api_key: &str,
-    history: &[ChatMessage],
-) -> Result<String, AppError> {
-    let body = json!({
-        "model": DEFAULT_MODEL,
-        "max_tokens": MAX_TOKENS,
-        "messages": history,
-    });
+#[derive(Debug, Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+enum RawDelta {
+    TextDelta { text: String },
+    #[serde(other)]
+    Other,
+}
 
-    let response = client
-        .post(API_URL)
-        .header("x-api-key", api_key)
-        .header("anthropic-version", ANTHROPIC_VERSION)
-        .json(&body)
-        .send()
-        .await?;
+#[derive(Debug, Deserialize)]
+struct RawMessageDelta {
+    stop_reason: Option<String>,
+}
 
-    if !response.status().is_success() {
-        let status = response.status();
-        let text = response.text().await.unwrap_or_default();
-        return Err(AppError::Provider(format!("{status}: {text}")));
+#[async_trait]
+impl LlmProvider for AnthropicProvider {
+    async fn stream_chat(
+        &self,
+        client: &reqwest::Client,
+        request: ChatRequest,
+        tx: mpsc::UnboundedSender<StreamEvent>,
+        cancel: CancellationToken,
+    ) -> Result<(), AppError> {
+        let body = json!({
+            "model": self.model,
+            "max_tokens": request.max_tokens,
+            "messages": request.messages,
+            "stream": true,
+        });
+
+        let builder = client
+            .post(API_URL)
+            .header("x-api-key", &self.api_key)
+            .header("anthropic-version", ANTHROPIC_VERSION)
+            .json(&body);
+
+        let mut source = EventSource::new(builder).map_err(|e| AppError::Provider(e.to_string()))?;
+
+        loop {
+            let next = tokio::select! {
+                _ = cancel.cancelled() => break,
+                next = source.next() => next,
+            };
+
+            let Some(event) = next else { break };
+
+            match event {
+                Ok(Event::Open) => {}
+                Ok(Event::Message(message)) => {
+                    let raw: RawEvent = match serde_json::from_str(&message.data) {
+                        Ok(raw) => raw,
+                        Err(_) => continue,
+                    };
+
+                    match raw {
+                        RawEvent::ContentBlockDelta {
+                            delta: RawDelta::TextDelta { text },
+                        } => {
+                            let _ = tx.send(StreamEvent::TextDelta(text));
+                        }
+                        RawEvent::MessageDelta { delta } => {
+                            if let Some(stop_reason) = delta.stop_reason {
+                                let _ = tx.send(StreamEvent::MessageEnd { stop_reason });
+                            }
+                        }
+                        RawEvent::Error { error } => {
+                            let _ = tx.send(StreamEvent::Error(error.to_string()));
+                            break;
+                        }
+                        RawEvent::MessageStop => break,
+                        _ => {}
+                    }
+                }
+                Err(reqwest_eventsource::Error::StreamEnded) => break,
+                Err(e) => {
+                    let _ = tx.send(StreamEvent::Error(e.to_string()));
+                    break;
+                }
+            }
+        }
+
+        source.close();
+        Ok(())
     }
-
-    let parsed: MessagesResponse = response.json().await?;
-    let text = parsed
-        .content
-        .into_iter()
-        .filter_map(|block| match block {
-            ContentBlock::Text { text } => Some(text),
-            ContentBlock::Other => None,
-        })
-        .collect::<Vec<_>>()
-        .join("");
-
-    Ok(text)
 }

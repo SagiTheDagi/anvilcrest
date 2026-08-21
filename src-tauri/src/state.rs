@@ -1,17 +1,14 @@
 use std::sync::Mutex;
 
-use crate::llm::ChatMessage;
+use tokio_util::sync::CancellationToken;
+
+use crate::db::Pool;
+use crate::secrets::SecretsKey;
 
 pub struct AppState {
     pub http: reqwest::Client,
-    pub history: Mutex<Vec<ChatMessage>>,
-}
-
-impl Default for AppState {
-    fn default() -> Self {
-        Self {
-            http: reqwest::Client::new(),
-            history: Mutex::new(Vec::new()),
-        }
-    }
+    pub db: Pool,
+    pub default_project_id: String,
+    pub active_stream: Mutex<Option<CancellationToken>>,
+    pub secrets_key: SecretsKey,
 }

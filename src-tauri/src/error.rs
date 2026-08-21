@@ -2,12 +2,16 @@ use serde::Serialize;
 
 #[derive(Debug, thiserror::Error)]
 pub enum AppError {
-    #[error("missing ANTHROPIC_API_KEY environment variable")]
+    #[error("no API key configured for the active provider — add one in Settings")]
     MissingApiKey,
     #[error("request to LLM provider failed: {0}")]
     Request(#[from] reqwest::Error),
     #[error("LLM provider returned an error: {0}")]
     Provider(String),
+    #[error("database error: {0}")]
+    Db(String),
+    #[error("filesystem error: {0}")]
+    Io(#[from] std::io::Error),
 }
 
 impl Serialize for AppError {
